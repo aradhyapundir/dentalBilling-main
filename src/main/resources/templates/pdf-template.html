@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&amp;display=swap" />
+    <style>
+        body {
+            font-family: 'Noto Sans', Arial, sans-serif;
+            margin: 20px;
+            color: #333;
+            font-size: 13px;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 3px double #4F46E5;
+            padding-bottom: 12px;
+        }
+
+        .clinic-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1E3A8A;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .clinic-address {
+            font-size: 11px;
+            color: #555;
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+
+        .meta-box {
+            margin-top: 25px;
+            margin-bottom: 25px;
+        }
+
+        .meta-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .meta-table td {
+            padding: 4px;
+            vertical-align: top;
+        }
+
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .invoice-table th,
+        .invoice-table td {
+            border: 1px solid #cbd5e1;
+            padding: 10px;
+            text-align: left;
+        }
+
+        .invoice-table th {
+            background-color: #F8FAFC;
+            text-transform: uppercase;
+            font-size: 11px;
+            color: #475569;
+        }
+
+        .total-row {
+            font-weight: bold;
+            background-color: #F8FAFC;
+        }
+
+        .balance-row {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #B91C1C;
+            background-color: #FEF2F2;
+        }
+
+        .advice-section {
+            margin-top: 35px;
+            border-top: 1px dashed #cbd5e1;
+            padding-top: 15px;
+        }
+
+        .advice-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #1E3A8A;
+            margin-bottom: 8px;
+        }
+
+        .advice-list {
+            margin-left: 0px;
+            padding-left: 10px;
+            line-height: 1.6;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            font-size: 11px;
+            color: #94A3B8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div class="clinic-name">CHAUHAN DENTAL CLINIC</div>
+        <div class="clinic-address">
+            Near Chauhan Stationary, Gali No-3, Sector 44, Noida - 201303, Uttar Pradesh<br />
+            <strong>Contact Mobile:</strong> +91 971773179
+        </div>
+    </div>
+
+    <div class="meta-box">
+        <table class="meta-table">
+            <tbody>
+                <tr>
+                    <td>
+                        <strong>Patient Particulars:</strong><br />
+                        Name: <span th:text="${visit.patientName}">Patient Name</span><br />
+                        Phone: +91 <span th:text="${visit.phoneNumber}">Phone</span><br />
+                        Email: <span th:text="${visit.email}">Email</span>
+                    </td>
+                    <td style="text-align: right;">
+                        <strong>Invoice No:</strong> #CDC-<span th:text="${visit.id}">ID</span><br />
+                        <strong>Date:</strong> <span th:text="${visit.appointmentDate}">Date</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <table class="invoice-table">
+        <thead>
+            <tr>
+                <th style="width: 70%;">Particulars / Service Description</th>
+                <th style="text-align: right; width: 30%;">Amount (INR)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Dental Consultation, Treatment &amp; Component Fee</td>
+                <td style="text-align: right;">Rs. <span
+                        th:text="${#numbers.formatDecimal(visit.totalAmount, 1, 2)}">0.00</span></td>
+            </tr>
+            <tr class="total-row">
+                <td>Paid Amount</td>
+                <td style="text-align: right; color: #15803D;">Rs. <span
+                        th:text="${#numbers.formatDecimal(visit.amountPaid, 1, 2)}">0.00</span></td>
+            </tr>
+            <tr class="balance-row">
+                <td>Balance Due</td>
+                <td style="text-align: right;">Rs. <span
+                        th:text="${#numbers.formatDecimal(visit.balanceAmount, 1, 2)}">0.00</span></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="advice-section">
+        <table style="width: 100%; border-collapse: collapse;">
+            <tbody>
+                <tr>
+                    <td style="width: 50%; vertical-align: top; padding-right: 15px; border-right: 1px dashed #cbd5e1;">
+                        <div class="advice-title">Doctor's Advice &amp; Care Instructions</div>
+                        <div class="advice-list">
+                            <div th:utext="${#strings.replace(#strings.replace(visit.clinicalAdvice, '\r\n', '<br/>'), '\n', '<br/>')}"
+                                style="font-family: 'Noto Sans', sans-serif; white-space: normal; margin: 0; font-size: 12px; line-height: 1.6;"></div>
+                        </div>
+                    </td>
+                    
+                    <td style="width: 50%; vertical-align: top; padding-left: 15px;">
+                        <div class="advice-title" style="color: #065F46;">डॉक्टर की सलाह (Hindi Instructions)</div>
+                        <div class="advice-list" style="color: #374151;">
+                            <div th:utext="${#strings.replace(#strings.replace(visit.clinicalAdviceHindi, '\r\n', '<br/>'), '\n', '<br/>')}"
+                                style="font-family: 'Noto Sans', sans-serif; white-space: normal; margin: 0; font-size: 12px; line-height: 1.6;"></div>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <th:block th:if="${visit.nextAppointmentDate != null}">
+        <div style="margin-top: 25px; background-color: #EEF2F6; border-left: 4px solid #4F46E5; padding: 12px; border-radius: 4px;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <tbody>
+                    <tr>
+                        <td style="font-weight: bold; color: #1E3A8A;">
+                            Next Follow-up Appointment Date:
+                        </td>
+                        <td style="text-align: right; font-weight: bold; color: #4F46E5;" th:text="${visit.nextAppointmentDate}">
+                            2026-08-05
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </th:block>
+    
+    <div class="footer">
+        Thank you for choosing Chauhan Dental Clinic. Wish you a healthy smile!
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chauhan Dental Clinic Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen">
+
+    <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+
+        <header
+            class="mb-6 flex flex-col md:flex-row md:justify-between md:items-center gap-4 border-b border-slate-200 pb-5">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-indigo-700">Chauhan Dental Clinic</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Bilingual Patient Registry &amp; Automated Billing
+                    Systems</p>
+            </div>
+            <div class="bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-100 self-start md:self-auto">
+                <span class="text-[10px] sm:text-xs font-bold text-indigo-700 uppercase tracking-wider">Engine Status:
+                    Live</span>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 xl:gap-8">
+
+            <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200/80 h-fit">
+                <h2 class="text-lg sm:text-xl font-bold mb-4 text-slate-800 tracking-tight">Patient Checkout Entry</h2>
+
+                <form id="checkoutForm" th:action="@{/checkout}" th:object="${newVisit}" method="POST"
+                    onsubmit="return validateContactChannels(event);" class="space-y-4">
+
+                    <div id="validationAlert"
+                        th:classappend="${formError} != null ? '' : 'hidden'"
+                        th:text="${formError}"
+                        class="hidden bg-amber-50 border border-amber-200 text-amber-800 text-xs p-3 rounded-xl font-medium animate-pulse">
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Patient
+                            Name</label>
+                        <input type="text" th:field="*{patientName}" id="pName" placeholder="e.g. Alice Smith" required
+                            class="w-full mt-1 p-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white transition-all">
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Phone
+                            Number</label>
+                        <input type="text" th:field="*{phoneNumber}" id="pPhone"
+                            placeholder="Provide Phone for WhatsApp/SMS alerts"
+                            class="w-full mt-1 p-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white transition-all">
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Email
+                            Address</label>
+                        <input type="email" th:field="*{email}" id="pEmail"
+                            placeholder="Provide Email for Digital PDF attachments"
+                            class="w-full mt-1 p-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white transition-all">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total
+                                Charge (₹)</label>
+                            <input type="number" step="0.01" th:field="*{totalAmount}" placeholder="0.00" required
+                                class="w-full mt-1 p-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Amount
+                                Paid (₹)</label>
+                            <input type="number" step="0.01" th:field="*{amountPaid}" placeholder="0.00" required
+                                class="w-full mt-1 p-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Next
+                            Appointment Date (Optional)</label>
+                        <input type="date" th:field="*{nextAppointmentDate}" id="nextAppointmentDate"
+                            class="w-full mt-1 p-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white transition-all">
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Clinical
+                            Advice</label>
+                        <textarea th:field="*{clinicalAdvice}" rows="3"
+                            placeholder="Enter instructions (e.g., x ray take care)..."
+                            class="w-full mt-1 p-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white transition-all"></textarea>
+                    </div>
+
+                    <button id="processButton" type="submit"
+                        class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl shadow-sm text-sm transition duration-150 cursor-pointer text-center">
+                        Process Record &amp; Issue Invoice
+                    </button>
+                </form>
+            </div>
+
+            <script>
+                function validateContactChannels(event) {
+                    const phoneInput = document.getElementById('pPhone').value.trim();
+                    const emailInput = document.getElementById('pEmail').value.trim();
+                    const alertBox = document.getElementById('validationAlert');
+
+                    // Validation Check: Name is handled via native HTML 'required' attributes
+                    // Channel Check: Ensure at least phone OR email exists to route messages safely
+                    if (phoneInput === "" && emailInput === "") {
+                        alertBox.textContent = "⚠️ Form Rejected: You must enter either a Phone Number, an Email, or BOTH so that communications can be issued.";
+                        alertBox.classList.remove('hidden');
+
+                        // Prevent form submission processing
+                        return false;
+                    }
+
+                    alertBox.classList.add('hidden');
+
+                    const nextDateInput = document.getElementById('nextAppointmentDate');
+                    if (nextDateInput && nextDateInput.value) {
+                        const selectedDate = new Date(nextDateInput.value);
+                        const today = new Date();
+                        today.setHours(0, 0, 0, 0);
+                        if (selectedDate < today) {
+                            alertBox.textContent = '⚠️ Next Appointment Date cannot be before today.';
+                            alertBox.classList.remove('hidden');
+                            return false;
+                        }
+                    }
+
+                    const submitButton = document.getElementById('processButton');
+                    if (submitButton) {
+                        submitButton.disabled = true;
+                        submitButton.classList.add('opacity-50', 'cursor-not-allowed');
+                        submitButton.textContent = 'Processing...';
+                    }
+
+                    return true;
+                }
+
+                document.addEventListener('DOMContentLoaded', function () {
+                    const nextDateInput = document.getElementById('nextAppointmentDate');
+                    if (nextDateInput) {
+                        const today = new Date().toISOString().split('T')[0];
+                        nextDateInput.setAttribute('min', today);
+                    }
+                });
+
+                async function deleteVisit(visitId, button) {
+                    if (!visitId) return;
+
+                    const row = button.closest('tr');
+                    const originalHtml = row?.innerHTML;
+
+                    // Optimistically remove the row from the UI immediately
+                    if (row) {
+                        row.remove();
+                    }
+
+                    button.disabled = true;
+                    button.classList.add('opacity-50', 'cursor-not-allowed');
+                    button.textContent = 'Removing...';
+
+                    try {
+                        const response = await fetch(`/visit/${encodeURIComponent(visitId)}`, {
+                            method: 'DELETE'
+                        });
+
+                        if (!response.ok) {
+                            throw new Error('Failed to delete record');
+                        }
+
+                        // Reload the page after the record is successfully removed
+                        window.location.reload();
+                    } catch (error) {
+                        console.error(error);
+                        alert('Unable to remove the record right now. Please refresh the page and try again.');
+                        if (row && originalHtml) {
+                            const tbody = document.querySelector('tbody');
+                            if (tbody) {
+                                const restoredRow = document.createElement('tr');
+                                restoredRow.innerHTML = originalHtml;
+                                tbody.appendChild(restoredRow);
+                            }
+                        }
+                    }
+                }
+            </script>
+
+            <div
+                class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200/80 lg:col-span-2 flex flex-col justify-between">
+                <div>
+                    <div
+                        class="flex flex-col xl:flex-row xl:justify-between xl:items-center mb-6 gap-4 border-b border-slate-100 pb-4">
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight">Registrations Registry
+                        </h2>
+
+                        <form th:action="@{/}" method="GET"
+                            class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full xl:w-auto">
+                            <input type="text" name="search" th:value="${searchTerm}"
+                                placeholder="Search name, phone, email..."
+                                class="p-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 flex-grow">
+                            <input type="date" name="date" th:value="${searchDate}"
+                                class="p-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50">
+
+                            <div class="flex gap-2 w-full sm:w-auto">
+                                <button type="submit"
+                                    class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-indigo-700 transition flex-grow sm:flex-grow-0 cursor-pointer text-center">Filter</button>
+                                <a th:href="@{/}"
+                                    class="bg-slate-100 text-slate-600 px-4 py-2 rounded-xl text-xs font-bold hover:bg-slate-200 transition flex-grow sm:flex-grow-0 text-center">Reset</a>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="overflow-x-auto -mx-4 sm:mx-0">
+                        <div class="inline-block min-w-full align-middle px-4 sm:px-0">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr
+                                        class="border-b border-slate-200 text-xs font-bold text-slate-400 uppercase tracking-wider bg-slate-50/70">
+                                        <th class="p-3">Patient Profile</th>
+                                        <th class="p-3 hidden sm:table-cell">Visit Date</th>
+                                        <th class="p-3">Total Cost</th>
+                                        <th class="p-3">Balance Due</th>
+                                        <th class="p-3 text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-sm">
+                                    <tr th:if="${#lists.isEmpty(visits)}">
+                                        <td colspan="5"
+                                            class="p-8 text-center text-slate-400 font-medium bg-slate-200/10">
+                                            No tracking entries match parameters.
+                                        </td>
+                                    </tr>
+                                    <tr th:each="visit : ${visits}" class="hover:bg-slate-50/50 transition-colors">
+                                        <td class="p-3">
+                                            <div class="font-bold text-slate-800 text-sm sm:text-base"
+                                                th:text="${visit.patientName}">John Doe</div>
+                                            <div class="text-xs text-slate-400 mt-0.5" th:text="${visit.phoneNumber}">
+                                                9876543210</div>
+                                            <div class="text-xs text-slate-400 sm:hidden mt-0.5"
+                                                th:text="${visit.appointmentDate}">2026-07-05</div>
+                                        </td>
+                                        <td class="p-3 text-slate-500 font-medium hidden sm:table-cell"
+                                            th:text="${visit.appointmentDate}">2026-07-05</td>
+                                        <td class="p-3 font-semibold text-slate-700"
+                                            th:text="'₹' + ${#numbers.formatDecimal(visit.totalAmount, 1, 2)}">₹0.00
+                                        </td>
+                                        <td class="p-3">
+                                            <span th:text="'₹' + ${#numbers.formatDecimal(visit.balanceAmount, 1, 2)}"
+                                                th:class="${visit.balanceAmount > 0} ? 'bg-red-50 text-red-600 px-2 py-0.5 rounded-md text-xs font-bold border border-red-100' : 'bg-green-50 text-green-700 px-2 py-0.5 rounded-md text-xs font-bold border border-green-100'">
+                                                ₹0.00
+                                            </span>
+                                        </td>
+                                        <td class="p-3 text-center">
+                                            <button type="button"
+                                                th:attr="data-visit-id=${visit.id}"
+                                                onclick="deleteVisit(this.dataset.visitId, this)"
+                                                class="inline-flex items-center justify-center gap-2 bg-rose-500 hover:bg-rose-600 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold shadow-sm transition tracking-wide text-center"
+                                                title="Remove this patient visit">
+                                                <span aria-hidden="true">✕</span>
+                                                Remove
+                                            </button>
+                                            <a th:href="@{/download-invoice/{id}(id=${visit.id})}"
+                                                class="mt-2 inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold shadow-sm transition tracking-wide text-center">
+                                                PDF
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center mt-6 pt-4 border-t border-slate-100"
+                    th:if="${totalPages > 0}">
+                    <div class="text-xs text-slate-500 font-medium">
+                        Page <span class="font-bold text-slate-700" th:text="${currentPage + 1}">1</span> of <span
+                            class="font-bold text-slate-700" th:text="${totalPages}">1</span>
+                    </div>
+                    <div class="flex gap-1">
+                        <a th:href="@{/(page=${currentPage - 1}, search=${searchTerm}, date=${searchDate})}"
+                            th:class="${currentPage == 0} ? 'pointer-events-none bg-slate-50 text-slate-300 px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-100' : 'bg-slate-100 text-slate-600 px-3 py-1.5 rounded-xl text-xs font-bold hover:bg-slate-200 transition border border-slate-200'">
+                            Prev
+                        </a>
+                        <a th:href="@{/(page=${currentPage + 1}, search=${searchTerm}, date=${searchDate})}"
+                            th:class="${currentPage + 1 >= totalPages} ? 'pointer-events-none bg-slate-50 text-slate-300 px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-100' : 'bg-slate-100 text-slate-600 px-3 py-1.5 rounded-xl text-xs font-bold hover:bg-slate-200 transition border border-slate-200'">
+                            Next
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</body>
+
+</html>
