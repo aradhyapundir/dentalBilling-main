@@ -10,6 +10,7 @@ import lombok.Data;
 @Document(collection = "patient_visits")
 @Data
 public class PatientVisit {
+    //for automically generated unique identifier for each patient visit record
     @Id
     private String id; // MongoDB automatically handles string-based ObjectIDs
 
@@ -17,7 +18,7 @@ public class PatientVisit {
     private String phoneNumber;
     private String email;
     private LocalDate appointmentDate;
-    private LocalDate nextAppointmentDate;
+    private LocalDate nextAppointmentDates;
     private Double totalAmount;
     private Double amountPaid;
     private Double balanceAmount;
